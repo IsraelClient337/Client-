@@ -31,7 +31,7 @@ func _create_world() -> void:
     var environment := Environment.new()
     environment.background_mode = Environment.BG_COLOR
     environment.background_color = Color("#111a2b")
-    environment.ambient_light_source = Environment.SOURCE_COLOR
+    environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     environment.ambient_light_color = Color("#9aabc9")
     environment.ambient_light_energy = 0.7
     world.environment = environment
@@ -67,7 +67,7 @@ func _create_map_scenery() -> void:
         ["building-type-j.glb", Vector3(16.0, 0.0, 15.0), 0.72, 180.0]
     ]
     for item in placements:
-        var path := "res://assets/maps/" + item[0]
+        var path: String = "res://assets/maps/" + str(item[0])
         if ResourceLoader.exists(path):
             var packed := load(path) as PackedScene
             if packed:
@@ -327,7 +327,7 @@ func _input(event: InputEvent) -> void:
         if event.index == joystick_touch:
             joystick_vector = ((event.position - joystick_origin) / 65.0).limit_length(1.0)
         elif event.index == look_touch and is_instance_valid(player):
-            var delta_pixels := event.position - last_look_position
+            var delta_pixels: Vector2 = event.position - last_look_position
             player.mobile_look(delta_pixels)
             last_look_position = event.position
 
