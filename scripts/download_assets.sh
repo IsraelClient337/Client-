@@ -57,3 +57,17 @@ fetch_audio_pack "sci-fi-sounds" "https://kenney.nl/media/pages/assets/sci-fi-so
 fetch_audio_pack "digital-audio" "https://kenney.nl/media/pages/assets/digital-audio/216eac4753-1677590265/kenney_digital-audio.zip"
 fetch_audio_pack "rpg-audio" "https://kenney.nl/media/pages/assets/rpg-audio/8e99002d76-1677590336/kenney_rpg-audio.zip"
 fetch_audio_pack "music-jingles" "https://kenney.nl/media/pages/assets/music-jingles/f37e530b9e-1677590399/kenney_music-jingles.zip"
+
+cat > assets/licenses/KENNEY-AUDIO-LICENSE.txt <<'EOF'
+Audio packs downloaded from Kenney.nl:
+- ui-audio
+- interface-sounds
+- impact-sounds
+- sci-fi-sounds
+- digital-audio
+- rpg-audio
+- music-jingles
+
+The official Kenney asset pages identify these packs as Creative Commons CC0.
+See AUDIO_ASSETS.md and the official pack pages for source links and current terms.
+EOF
