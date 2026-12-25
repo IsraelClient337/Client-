@@ -19,6 +19,7 @@ var hud: CanvasLayer
 
 func _ready() -> void:
     _create_world()
+    _create_map_scenery()
     _create_player()
     _create_bots()
     _create_hud()
@@ -51,6 +52,55 @@ func _create_world() -> void:
     ]
     for position in cover_positions:
         _add_box(position, Vector3(3, 2, 3), Color("#596176"))
+
+
+func _create_map_scenery() -> void:
+    # CC0 Kenney suburban environment models are optional until the asset
+    # downloader has run. The arena remains playable without them.
+    var placements := [
+        ["building-type-a.glb", Vector3(-16.0, 0.0, -15.0), 0.72, 0.0],
+        ["building-type-d.glb", Vector3(16.0, 0.0, -15.0), 0.72, 90.0],
+        ["building-type-g.glb", Vector3(-16.0, 0.0, 15.0), 0.72, -90.0],
+        ["building-type-j.glb", Vector3(16.0, 0.0, 15.0), 0.72, 180.0]
+    ]
+    for item in placements:
+        var path := "res://assets/maps/" + item[0]
+        if ResourceLoader.exists(path):
+            var packed := load(path) as PackedScene
+            if packed:
+                var model := packed.instantiate() as Node3D
+                model.position = item[1]
+                model.scale = Vector3.ONE * item[2]
+                model.rotation_degrees.y = item[3]
+                add_child(model)
+
+    var tree_positions := [
+        Vector3(-19.0, 0.0, -8.0), Vector3(19.0, 0.0, -8.0),
+        Vector3(-19.0, 0.0, 8.0), Vector3(19.0, 0.0, 8.0),
+        Vector3(-8.0, 0.0, -19.0), Vector3(8.0, 0.0, 19.0)
+    ]
+    for i in range(tree_positions.size()):
+        var tree_path := "res://assets/maps/tree-%s.glb" % ("large" if i % 2 == 0 else "small")
+        if ResourceLoader.exists(tree_path):
+            var tree_scene := load(tree_path) as PackedScene
+            if tree_scene:
+                var tree := tree_scene.instantiate() as Node3D
+                tree.position = tree_positions[i]
+                tree.scale = Vector3.ONE * 1.7
+                add_child(tree)
+
+    # Downloaded road barriers and street lights add readable cover landmarks.
+    var prop_positions := [Vector3(-10.0, 0.0, -10.0), Vector3(10.0, 0.0, 10.0)]
+    for i in range(prop_positions.size()):
+        var prop_path := "res://assets/maps/construction-barrier.glb"
+        if ResourceLoader.exists(prop_path):
+            var prop_scene := load(prop_path) as PackedScene
+            if prop_scene:
+                var prop := prop_scene.instantiate() as Node3D
+                prop.position = prop_positions[i]
+                prop.rotation_degrees.y = 90.0 * i
+                prop.scale = Vector3.ONE * 1.8
+                add_child(prop)
 
 func _add_box(position: Vector3, size: Vector3, color: Color) -> void:
     var body := StaticBody3D.new()
