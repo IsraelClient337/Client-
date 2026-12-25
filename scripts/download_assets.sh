@@ -36,3 +36,24 @@ curl -fL --retry 3 "$BASE/buildings/kenney-city-kit-suburban/License.txt" -o ass
 test -s assets/maps/building-type-a.glb
 test -s assets/maps/tree-large.glb
 test -s assets/maps/construction-barrier.glb
+
+# Kenney CC0 audio libraries (OGG/WAV), unpacked during CI.
+mkdir -p assets/audio
+fetch_audio_pack() {
+  pack="$1"
+  url="$2"
+  archive="/tmp/lunaris-$pack.zip"
+  target="assets/audio/$pack"
+  mkdir -p "$target"
+  curl -fL --retry 3 "$url" -o "$archive"
+  unzip -oq "$archive" -d "$target"
+  rm -f "$archive"
+  find "$target" -type f | grep -Ei '\.(ogg|wav)$' | grep -q .
+}
+fetch_audio_pack "ui-audio" "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip"
+fetch_audio_pack "interface-sounds" "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip"
+fetch_audio_pack "impact-sounds" "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip"
+fetch_audio_pack "sci-fi-sounds" "https://kenney.nl/media/pages/assets/sci-fi-sounds/6b296f9ecf-1677589334/kenney_sci-fi-sounds.zip"
+fetch_audio_pack "digital-audio" "https://kenney.nl/media/pages/assets/digital-audio/216eac4753-1677590265/kenney_digital-audio.zip"
+fetch_audio_pack "rpg-audio" "https://kenney.nl/media/pages/assets/rpg-audio/8e99002d76-1677590336/kenney_rpg-audio.zip"
+fetch_audio_pack "music-jingles" "https://kenney.nl/media/pages/assets/music-jingles/f37e530b9e-1677590399/kenney_music-jingles.zip"
