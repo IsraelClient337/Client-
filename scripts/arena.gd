@@ -20,6 +20,7 @@ var hud: CanvasLayer
 func _ready() -> void:
     _create_world()
     _create_map_scenery()
+    _create_tactical_layout()
     _create_player()
     _create_bots()
     _create_hud()
@@ -102,6 +103,74 @@ func _create_map_scenery() -> void:
                 prop.rotation_degrees.y = 90.0 * i
                 prop.scale = Vector3.ONE * 1.8
                 add_child(prop)
+
+
+func _create_tactical_layout() -> void:
+    # Low-cost visual dressing for a compact competitive urban training map.
+    var asphalt := _visual_material(Color("#252b34"), 0.96)
+    var concrete := _visual_material(Color("#68717b"), 0.92)
+    var yellow := _visual_material(Color("#c5a64a"), 0.82)
+    var white := _visual_material(Color("#c4c8cc"), 0.85)
+    var dark_metal := _visual_material(Color("#252b30"), 0.72, 0.35)
+
+    # Main lane, sidewalks and lane markings.
+    _add_visual_box(Vector3(0, 0.012, 0), Vector3(8.0, 0.025, 39.0), asphalt)
+    _add_visual_box(Vector3(-5.2, 0.025, 0), Vector3(1.6, 0.05, 39.0), concrete)
+    _add_visual_box(Vector3(5.2, 0.025, 0), Vector3(1.6, 0.05, 39.0), concrete)
+    for z in [-15.0, -10.0, -5.0, 0.0, 5.0, 10.0, 15.0]:
+        _add_visual_box(Vector3(0, 0.035, z), Vector3(0.12, 0.012, 1.8), yellow)
+
+    # Industrial cargo crates create varied, readable cover silhouettes.
+    var crate_positions := [
+        Vector3(-4.0, 0.9, -11.0), Vector3(4.0, 0.9, -11.0),
+        Vector3(-4.5, 0.65, 2.0), Vector3(4.5, 0.65, 2.0),
+        Vector3(-10.0, 0.8, 0.0), Vector3(10.0, 0.8, 0.0),
+        Vector3(-2.0, 0.75, 12.0), Vector3(2.0, 0.75, -15.0)
+    ]
+    for i in range(crate_positions.size()):
+        var crate_size := Vector3(1.8, 1.5, 1.8) if i % 2 == 0 else Vector3(1.35, 1.2, 1.35)
+        _add_box(crate_positions[i], crate_size, Color("#4b555d"))
+        _add_visual_box(crate_positions[i] + Vector3(0, crate_size.y * 0.5 + 0.012, 0),
+            Vector3(crate_size.x * 0.88, 0.025, 0.055), yellow)
+
+    # Low concrete dividers and steel bollards.
+    for side in [-1.0, 1.0]:
+        for z in [-7.0, 8.0]:
+            _add_box(Vector3(side * 8.0, 0.55, z), Vector3(2.8, 1.1, 0.45), Color("#73777a"))
+        for z in [-17.0, 17.0]:
+            _add_visual_cylinder(Vector3(side * 5.7, 0.48, z), 0.13, 0.96, dark_metal)
+
+    # Simple painted site labels / zone markers as high-contrast floor panels.
+    _add_visual_box(Vector3(-13.0, 0.04, -13.0), Vector3(2.0, 0.025, 2.0), yellow)
+    _add_visual_box(Vector3(13.0, 0.04, 13.0), Vector3(2.0, 0.025, 2.0), white)
+
+func _visual_material(color: Color, roughness: float = 0.85, metallic: float = 0.0) -> StandardMaterial3D:
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.roughness = roughness
+    material.metallic = metallic
+    return material
+
+func _add_visual_box(position: Vector3, size: Vector3, material: Material) -> void:
+    var mesh_instance := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = size
+    mesh_instance.mesh = mesh
+    mesh_instance.position = position
+    mesh_instance.material_override = material
+    add_child(mesh_instance)
+
+func _add_visual_cylinder(position: Vector3, radius: float, height: float, material: Material) -> void:
+    var mesh_instance := MeshInstance3D.new()
+    var mesh := CylinderMesh.new()
+    mesh.top_radius = radius
+    mesh.bottom_radius = radius
+    mesh.height = height
+    mesh.radial_segments = 8
+    mesh_instance.mesh = mesh
+    mesh_instance.position = position
+    mesh_instance.material_override = material
+    add_child(mesh_instance)
 
 func _add_box(position: Vector3, size: Vector3, color: Color) -> void:
     var body := StaticBody3D.new()
