@@ -4,6 +4,7 @@ var arena: Node
 var camera: Camera3D
 var pitch := 0.0
 var fire_cooldown := 0.0
+var weapon_root: Node3D
 
 const MOVE_SPEED := 7.0
 const JUMP_SPEED := 5.5
@@ -21,16 +22,63 @@ func _ready() -> void:
     camera.position = Vector3(0, 0.62, 0)
     camera.current = true
     add_child(camera)
+    _create_first_person_viewmodel()
 
-    var weapon := MeshInstance3D.new()
-    var weapon_mesh := BoxMesh.new()
-    weapon_mesh.size = Vector3(0.16, 0.14, 0.55)
-    weapon.mesh = weapon_mesh
-    weapon.position = Vector3(0.30, -0.25, -0.48)
-    var weapon_material := StandardMaterial3D.new()
-    weapon_material.albedo_color = Color("#303746")
-    weapon.material_override = weapon_material
-    camera.add_child(weapon)
+func _create_first_person_viewmodel() -> void:
+    weapon_root = Node3D.new()
+    weapon_root.position = Vector3(0.34, -0.31, -0.58)
+    camera.add_child(weapon_root)
+
+    var arms_path := "res://assets/models/arms.glb"
+    if ResourceLoader.exists(arms_path):
+        var arms_scene: PackedScene = load(arms_path)
+        var arms := arms_scene.instantiate()
+        arms.scale = Vector3.ONE * 0.72
+        arms.rotation_degrees = Vector3(0, 180, 0)
+        arms.position = Vector3(-0.30, -0.08, 0.18)
+        weapon_root.add_child(arms)
+    else:
+        _make_fallback_hands()
+
+    var weapon_path := "res://assets/models/rifle.glb"
+    if ResourceLoader.exists(weapon_path):
+        var weapon_scene: PackedScene = load(weapon_path)
+        var weapon := weapon_scene.instantiate()
+        weapon.scale = Vector3.ONE * 0.43
+        weapon.rotation_degrees = Vector3(0, 180, 0)
+        weapon.position = Vector3(0.02, 0.04, 0.0)
+        weapon_root.add_child(weapon)
+    else:
+        _make_fallback_rifle()
+
+func _make_fallback_hands() -> void:
+    var skin := _material(Color("#b98269"))
+    _add_view_box(Vector3(-0.12, -0.02, 0.12), Vector3(0.12, 0.12, 0.28), skin)
+    _add_view_box(Vector3(0.12, -0.02, 0.12), Vector3(0.12, 0.12, 0.28), skin)
+
+func _make_fallback_rifle() -> void:
+    var metal := _material(Color("#252b36"))
+    var dark := _material(Color("#11151d"))
+    _add_view_box(Vector3(0.0, 0.02, 0.02), Vector3(0.13, 0.14, 0.50), metal)
+    _add_view_box(Vector3(0.0, -0.11, 0.10), Vector3(0.09, 0.18, 0.13), dark)
+    _add_view_box(Vector3(0.0, 0.02, -0.32), Vector3(0.055, 0.055, 0.28), dark)
+    _add_view_box(Vector3(0.0, 0.12, 0.0), Vector3(0.07, 0.025, 0.38), dark)
+    _add_view_box(Vector3(0.0, -0.02, 0.25), Vector3(0.10, 0.08, 0.12), dark)
+
+func _add_view_box(pos: Vector3, size: Vector3, material: Material) -> void:
+    var mesh_instance := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = size
+    mesh_instance.mesh = mesh
+    mesh_instance.material_override = material
+    mesh_instance.position = pos
+    weapon_root.add_child(mesh_instance)
+
+func _material(color: Color) -> StandardMaterial3D:
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.roughness = 0.82
+    return material
 
 func _physics_process(delta: float) -> void:
     if not is_on_floor():
