@@ -54,7 +54,7 @@ cp /tmp/kenney-combat-audio/LICENSES/kenney-impact-sounds-license.txt assets/lic
 cp /tmp/kenney-combat-audio/LICENSES/kenney-rpg-audio-license.txt assets/licenses/
 cp /tmp/kenney-combat-audio/LICENSES/kenney-sci-fi-sounds-license.txt assets/licenses/
 
-find assets/audio -type f | grep -Ei '\\.(ogg|wav)$' >/dev/null
+find assets/audio -type f \( -iname '*.ogg' -o -iname '*.wav' \) -print -quit | grep -q .
 cat > assets/licenses/KENNEY-AUDIO-LICENSE.txt <<'EOF'
 Kenney audio packs mirrored from:
 - https://github.com/Calinou/kenney-ui-audio
