@@ -38,6 +38,7 @@ func _create_world() -> void:
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-55, -25, 0)
     sun.light_energy = 1.2
+    sun.shadow_enabled = false
     add_child(sun)
 
     _add_box(Vector3(0, -0.5, 0), Vector3(42, 1, 42), Color("#343b4b"))
