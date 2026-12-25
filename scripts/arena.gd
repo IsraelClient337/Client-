@@ -15,6 +15,7 @@ var last_look_position := Vector2.ZERO
 
 var score_label: Label
 var health_label: Label
+var ammo_label: Label
 var hud: CanvasLayer
 
 func _ready() -> void:
@@ -234,6 +235,12 @@ func _create_hud() -> void:
     health_label.add_theme_color_override("font_color", Color("#ff6670"))
     top.add_child(health_label)
 
+    ammo_label = Label.new()
+    ammo_label.text = "30 / 90"
+    ammo_label.add_theme_font_size_override("font_size", 22)
+    ammo_label.add_theme_color_override("font_color", Color("#f0c86a"))
+    top.add_child(ammo_label)
+
     var crosshair := Label.new()
     crosshair.text = "+"
     crosshair.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -244,6 +251,7 @@ func _create_hud() -> void:
 
     _add_hud_button("FIRE", Vector2(1.0, 1.0), Vector2(-164, -145), Vector2(130, 110), _fire_down, _fire_up)
     _add_hud_button("JUMP", Vector2(1.0, 1.0), Vector2(-310, -125), Vector2(110, 76), _jump, func(): pass)
+    _add_hud_button("RELOAD", Vector2(1.0, 1.0), Vector2(-445, -105), Vector2(105, 66), _reload, func(): pass)
     _add_hud_button("MENU", Vector2(0.0, 0.0), Vector2(24, 24), Vector2(100, 54), _return_to_menu, func(): pass)
 
     var hint := Label.new()
@@ -287,6 +295,14 @@ func _fire_up() -> void:
 func _jump() -> void:
     if is_instance_valid(player):
         player.jump_now()
+
+func _reload() -> void:
+    if is_instance_valid(player):
+        player.reload_weapon()
+
+func update_ammo(current: int, reserve: int) -> void:
+    if is_instance_valid(ammo_label):
+        ammo_label.text = "%02d / %02d" % [current, reserve]
 
 func _return_to_menu() -> void:
     get_tree().change_scene_to_file("res://scenes/Main.tscn")
