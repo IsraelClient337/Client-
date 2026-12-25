@@ -105,6 +105,7 @@ func _physics_process(delta: float) -> void:
 
 func take_damage(amount: int) -> void:
     health -= amount
+    Sfx.play_sfx("hit")
     if health <= 0:
         arena.bot_killed()
         queue_free()
