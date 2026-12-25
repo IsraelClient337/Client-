@@ -9,6 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Download licensed 3D assets
+        run: bash scripts/download_assets.sh
       - uses: chickensoft-games/setup-godot@v2
         with:
           version: 4.3.0
