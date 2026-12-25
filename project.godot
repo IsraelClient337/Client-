@@ -16,6 +16,7 @@ window/handheld/orientation=1
 
 [autoload]
 Sfx="*res://scripts/audio_manager.gd"
+Performance="*res://scripts/performance.gd"
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
