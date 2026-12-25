@@ -5,6 +5,7 @@ var camera: Camera3D
 var pitch := 0.0
 var fire_cooldown := 0.0
 var weapon_root: Node3D
+var footstep_timer := 0.0
 
 const MOVE_SPEED := 7.0
 const JUMP_SPEED := 5.5
@@ -96,6 +97,11 @@ func _physics_process(delta: float) -> void:
     if Input.is_key_pressed(KEY_SPACE):
         jump_now()
 
+    footstep_timer = maxf(0.0, footstep_timer - delta)
+    if is_on_floor() and Vector2(velocity.x, velocity.z).length() > 1.2 and footstep_timer <= 0.0:
+        footstep_timer = 0.42
+        Sfx.play_sfx("footstep")
+
     fire_cooldown = maxf(0.0, fire_cooldown - delta)
     if arena.fire_held and fire_cooldown <= 0.0:
         fire()
@@ -110,7 +116,9 @@ func mobile_look(delta_pixels: Vector2) -> void:
 func jump_now() -> void:
     if is_on_floor():
         velocity.y = JUMP_SPEED
+        Sfx.play_sfx("jump")
 
 func fire() -> void:
     fire_cooldown = 0.18
+    Sfx.play_sfx("gun")
     arena.shoot_from_player(camera.global_position, -camera.global_transform.basis.z)
