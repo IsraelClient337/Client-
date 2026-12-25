@@ -6,8 +6,12 @@ var pitch := 0.0
 var fire_cooldown := 0.0
 var weapon_root: Node3D
 var footstep_timer := 0.0
+var bob_time := 0.0
+var weapon_base_position := Vector3(0.34, -0.31, -0.58)
+var recoil_recovery := 0.0
 
-const MOVE_SPEED := 7.0
+const MOVE_SPEED := 5.6
+const MOVE_ACCELERATION := 22.0
 const JUMP_SPEED := 5.5
 const LOOK_SENSITIVITY := 0.0025
 
@@ -22,12 +26,13 @@ func _ready() -> void:
     camera = Camera3D.new()
     camera.position = Vector3(0, 0.62, 0)
     camera.current = true
+    camera.fov = 82.0
     add_child(camera)
     _create_first_person_viewmodel()
 
 func _create_first_person_viewmodel() -> void:
     weapon_root = Node3D.new()
-    weapon_root.position = Vector3(0.34, -0.31, -0.58)
+    weapon_root.position = weapon_base_position
     camera.add_child(weapon_root)
 
     var arms_path := "res://assets/models/arms.glb"
@@ -88,11 +93,11 @@ func _physics_process(delta: float) -> void:
     var input_vector: Vector2 = arena.get_move_vector()
     var direction := (transform.basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
     if direction.length() > 0.01:
-        velocity.x = direction.x * MOVE_SPEED
-        velocity.z = direction.z * MOVE_SPEED
+        velocity.x = move_toward(velocity.x, direction.x * MOVE_SPEED, MOVE_ACCELERATION * delta)
+        velocity.z = move_toward(velocity.z, direction.z * MOVE_SPEED, MOVE_ACCELERATION * delta)
     else:
-        velocity.x = move_toward(velocity.x, 0.0, MOVE_SPEED * 5.0 * delta)
-        velocity.z = move_toward(velocity.z, 0.0, MOVE_SPEED * 5.0 * delta)
+        velocity.x = move_toward(velocity.x, 0.0, MOVE_ACCELERATION * delta)
+        velocity.z = move_toward(velocity.z, 0.0, MOVE_ACCELERATION * delta)
 
     if Input.is_key_pressed(KEY_SPACE):
         jump_now()
@@ -103,6 +108,12 @@ func _physics_process(delta: float) -> void:
         Sfx.play_sfx("footstep")
 
     fire_cooldown = maxf(0.0, fire_cooldown - delta)
+    recoil_recovery = move_toward(recoil_recovery, 0.0, delta * 2.8)
+    var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+    if is_on_floor() and horizontal_speed > 0.2:
+        bob_time += delta * minf(horizontal_speed, MOVE_SPEED) * 1.6
+    var bob := Vector3(0.0, sin(bob_time) * 0.012, absf(cos(bob_time)) * 0.008) if is_on_floor() else Vector3.ZERO
+    weapon_root.position = weapon_root.position.lerp(weapon_base_position + bob, minf(1.0, delta * 10.0))
     if arena.fire_held and fire_cooldown <= 0.0:
         fire()
 
@@ -119,6 +130,10 @@ func jump_now() -> void:
         Sfx.play_sfx("jump")
 
 func fire() -> void:
-    fire_cooldown = 0.18
+    fire_cooldown = 0.105
+    recoil_recovery = minf(recoil_recovery + 0.18, 0.55)
+    pitch = clampf(pitch + deg_to_rad(randf_range(0.55, 0.9)), deg_to_rad(-75.0), deg_to_rad(75.0))
+    camera.rotation.x = pitch
+    weapon_root.position.z += 0.025
     Sfx.play_sfx("gun")
     arena.shoot_from_player(camera.global_position, -camera.global_transform.basis.z)
