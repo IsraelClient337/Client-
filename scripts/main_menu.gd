@@ -70,6 +70,7 @@ func _add_button(parent: Control, caption: String, action: Callable) -> void:
     var hover := normal.duplicate()
     hover.bg_color = Color("#242238")
     button.add_theme_stylebox_override("hover", hover)
+    button.pressed.connect(func(): Sfx.play_sfx("ui"))
     button.pressed.connect(action)
     parent.add_child(button)
 
