@@ -6,6 +6,9 @@ var pitch := 0.0
 var fire_cooldown := 0.0
 var weapon_root: Node3D
 var footstep_timer := 0.0
+var ammo_in_magazine := 30
+var reserve_ammo := 90
+var is_reloading := false
 var bob_time := 0.0
 var weapon_base_position := Vector3(0.34, -0.31, -0.58)
 var recoil_offset := 0.0
@@ -131,9 +134,29 @@ func jump_now() -> void:
         Sfx.play_sfx("jump")
 
 func fire() -> void:
+    if is_reloading or ammo_in_magazine <= 0:
+        return
+    ammo_in_magazine -= 1
+    arena.update_ammo(ammo_in_magazine, reserve_ammo)
     fire_cooldown = 0.105
     recoil_offset = minf(recoil_offset + deg_to_rad(randf_range(0.55, 0.9)), deg_to_rad(6.0))
     camera.rotation.x = pitch + recoil_offset
     weapon_root.position.z += 0.025
     Sfx.play_sfx("gun")
     arena.shoot_from_player(camera.global_position, -camera.global_transform.basis.z)
+
+func reload_weapon() -> void:
+    if is_reloading or ammo_in_magazine >= 30 or reserve_ammo <= 0:
+        return
+    is_reloading = true
+    arena.fire_held = false
+    Sfx.play_sfx("reload")
+    await get_tree().create_timer(1.65).timeout
+    if not is_inside_tree():
+        return
+    var needed := 30 - ammo_in_magazine
+    var loaded := mini(needed, reserve_ammo)
+    ammo_in_magazine += loaded
+    reserve_ammo -= loaded
+    is_reloading = false
+    arena.update_ammo(ammo_in_magazine, reserve_ammo)
