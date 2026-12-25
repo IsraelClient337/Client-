@@ -116,8 +116,8 @@ func _physics_process(delta: float) -> void:
             arena.player_hurt(randi_range(4, 8))
 
 func _has_line_of_sight() -> bool:
-    var origin := global_position + Vector3(0.0, 1.0, 0.0)
-    var target := arena.player.global_position + Vector3(0.0, 0.5, 0.0)
+    var origin: Vector3 = global_position + Vector3(0.0, 1.0, 0.0)
+    var target: Vector3 = arena.player.global_position + Vector3(0.0, 0.5, 0.0)
     var query := PhysicsRayQueryParameters3D.create(origin, target)
     query.exclude = [get_rid()]
     var result := get_world_3d().direct_space_state.intersect_ray(query)
