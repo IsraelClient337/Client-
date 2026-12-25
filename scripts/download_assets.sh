@@ -37,37 +37,29 @@ test -s assets/maps/building-type-a.glb
 test -s assets/maps/tree-large.glb
 test -s assets/maps/construction-barrier.glb
 
-# Kenney CC0 audio libraries (OGG/WAV), unpacked during CI.
-mkdir -p assets/audio
-fetch_audio_pack() {
-  pack="$1"
-  url="$2"
-  archive="/tmp/lunaris-$pack.zip"
-  target="assets/audio/$pack"
-  mkdir -p "$target"
-  curl -fL --retry 3 "$url" -o "$archive"
-  unzip -oq "$archive" -d "$target"
-  rm -f "$archive"
-  find "$target" -type f | grep -Ei '\.(ogg|wav)$' | grep -q .
-}
-fetch_audio_pack "ui-audio" "https://kenney.nl/media/pages/assets/ui-audio/490d233f68-1677590494/kenney_ui-audio.zip"
-fetch_audio_pack "interface-sounds" "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip"
-fetch_audio_pack "impact-sounds" "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip"
-fetch_audio_pack "sci-fi-sounds" "https://kenney.nl/media/pages/assets/sci-fi-sounds/6b296f9ecf-1677589334/kenney_sci-fi-sounds.zip"
-fetch_audio_pack "digital-audio" "https://kenney.nl/media/pages/assets/digital-audio/216eac4753-1677590265/kenney_digital-audio.zip"
-fetch_audio_pack "rpg-audio" "https://kenney.nl/media/pages/assets/rpg-audio/8e99002d76-1677590336/kenney_rpg-audio.zip"
-fetch_audio_pack "music-jingles" "https://kenney.nl/media/pages/assets/music-jingles/f37e530b9e-1677590399/kenney_music-jingles.zip"
 
+# CC0 audio mirrors hosted on GitHub (Kenney source packs).
+# Kenney UI Audio is packaged for Godot; combat mirror contains impact,
+# RPG Foley and sci-fi weapon/energy effects with original license files.
+mkdir -p assets/audio/ui-audio assets/audio/impact-sounds assets/audio/rpg-audio assets/audio/sci-fi-sounds
+git clone --depth 1 https://github.com/Calinou/kenney-ui-audio.git /tmp/kenney-ui-audio
+cp -a /tmp/kenney-ui-audio/addons/kenney_ui_audio/. assets/audio/ui-audio/
+cp /tmp/kenney-ui-audio/LICENSE.txt assets/licenses/KENNEY-UI-AUDIO-LICENSE.txt
+
+git clone --depth 1 https://github.com/GeorgeQLe/assets-sfx-combat.git /tmp/kenney-combat-audio
+cp -a /tmp/kenney-combat-audio/assets/kenney/impact-sounds/. assets/audio/impact-sounds/
+cp -a /tmp/kenney-combat-audio/assets/kenney/rpg-audio/. assets/audio/rpg-audio/
+cp -a /tmp/kenney-combat-audio/assets/kenney/sci-fi-sounds/. assets/audio/sci-fi-sounds/
+cp /tmp/kenney-combat-audio/LICENSES/kenney-impact-sounds-license.txt assets/licenses/
+cp /tmp/kenney-combat-audio/LICENSES/kenney-rpg-audio-license.txt assets/licenses/
+cp /tmp/kenney-combat-audio/LICENSES/kenney-sci-fi-sounds-license.txt assets/licenses/
+
+find assets/audio -type f | grep -Ei '\\.(ogg|wav)$' >/dev/null
 cat > assets/licenses/KENNEY-AUDIO-LICENSE.txt <<'EOF'
-Audio packs downloaded from Kenney.nl:
-- ui-audio
-- interface-sounds
-- impact-sounds
-- sci-fi-sounds
-- digital-audio
-- rpg-audio
-- music-jingles
+Kenney audio packs mirrored from:
+- https://github.com/Calinou/kenney-ui-audio
+- https://github.com/GeorgeQLe/assets-sfx-combat
 
-The official Kenney asset pages identify these packs as Creative Commons CC0.
-See AUDIO_ASSETS.md and the official pack pages for source links and current terms.
+Original sources: Kenney.nl. The included original license files identify the
+assets as Creative Commons Zero (CC0 1.0). See AUDIO_ASSETS.md.
 EOF
