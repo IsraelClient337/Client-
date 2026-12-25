@@ -5,14 +5,18 @@ var bot_name := "BOT"
 var health := 100
 var attack_timer := 1.0
 var body_root: Node3D
+var collision_shape: CollisionShape3D
+var eliminated := false
+var strafe_timer := 0.0
+var strafe_sign := 1.0
 
 func _ready() -> void:
-    var collision := CollisionShape3D.new()
+    collision_shape = CollisionShape3D.new()
     var capsule := CapsuleShape3D.new()
     capsule.radius = 0.34
     capsule.height = 1.8
-    collision.shape = capsule
-    add_child(collision)
+    collision_shape.shape = capsule
+    add_child(collision_shape)
     _create_humanoid()
 
 func _create_humanoid() -> void:
@@ -74,7 +78,7 @@ func _part(mesh: PrimitiveMesh, pos: Vector3, scale_value: Vector3, material: Ma
     body_root.add_child(item)
 
 func _physics_process(delta: float) -> void:
-    if not is_instance_valid(arena.player):
+    if eliminated or not is_instance_valid(arena.player):
         return
 
     var target: Vector3 = arena.player.global_position
@@ -82,10 +86,18 @@ func _physics_process(delta: float) -> void:
     offset.y = 0.0
     var distance := offset.length()
 
-    if distance > 6.0:
+    if distance > 7.0:
         var direction := offset.normalized()
-        velocity.x = direction.x * 2.6
-        velocity.z = direction.z * 2.6
+        velocity.x = direction.x * 2.3
+        velocity.z = direction.z * 2.3
+    elif distance > 3.5:
+        strafe_timer -= delta
+        if strafe_timer <= 0.0:
+            strafe_timer = randf_range(1.0, 2.4)
+            strafe_sign *= -1.0
+        var strafe := Vector3(-offset.z, 0.0, offset.x).normalized() * strafe_sign
+        velocity.x = strafe.x * 1.2
+        velocity.z = strafe.z * 1.2
     else:
         velocity.x = move_toward(velocity.x, 0.0, 8.0 * delta)
         velocity.z = move_toward(velocity.z, 0.0, 8.0 * delta)
@@ -98,21 +110,34 @@ func _physics_process(delta: float) -> void:
     move_and_slide()
 
     attack_timer -= delta
-    if distance < 18.0 and attack_timer <= 0.0:
-        attack_timer = randf_range(1.0, 1.8)
-        if randf() > 0.25:
-            arena.player_hurt(randi_range(5, 10))
+    if distance < 18.0 and attack_timer <= 0.0 and _has_line_of_sight():
+        attack_timer = randf_range(1.1, 1.7)
+        if randf() > 0.38:
+            arena.player_hurt(randi_range(4, 8))
+
+func _has_line_of_sight() -> bool:
+    var origin := global_position + Vector3(0.0, 1.0, 0.0)
+    var target := arena.player.global_position + Vector3(0.0, 0.5, 0.0)
+    var query := PhysicsRayQueryParameters3D.create(origin, target)
+    query.exclude = [get_rid()]
+    var result := get_world_3d().direct_space_state.intersect_ray(query)
+    return not result.is_empty() and result.collider == arena.player
 
 func take_damage(amount: int) -> void:
     health -= amount
     Sfx.play_sfx("hit")
-    if health <= 0:
+    if health <= 0 and not eliminated:
+        eliminated = true
         arena.bot_killed()
-        queue_free()
+        visible = false
+        collision_shape.set_deferred("disabled", true)
         get_tree().create_timer(2.0).timeout.connect(_respawn)
 
 func _respawn() -> void:
     if not is_inside_tree():
         return
     health = 100
+    eliminated = false
+    visible = true
+    collision_shape.set_deferred("disabled", false)
     global_position = Vector3(randf_range(-14.0, 14.0), 1.0, randf_range(-15.0, -8.0))
