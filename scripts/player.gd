@@ -8,7 +8,7 @@ var weapon_root: Node3D
 var footstep_timer := 0.0
 var bob_time := 0.0
 var weapon_base_position := Vector3(0.34, -0.31, -0.58)
-var recoil_recovery := 0.0
+var recoil_offset := 0.0
 
 const MOVE_SPEED := 5.6
 const MOVE_ACCELERATION := 22.0
@@ -108,7 +108,8 @@ func _physics_process(delta: float) -> void:
         Sfx.play_sfx("footstep")
 
     fire_cooldown = maxf(0.0, fire_cooldown - delta)
-    recoil_recovery = move_toward(recoil_recovery, 0.0, delta * 2.8)
+    recoil_offset = move_toward(recoil_offset, 0.0, delta * 1.8)
+    camera.rotation.x = pitch + recoil_offset
     var horizontal_speed := Vector2(velocity.x, velocity.z).length()
     if is_on_floor() and horizontal_speed > 0.2:
         bob_time += delta * minf(horizontal_speed, MOVE_SPEED) * 1.6
@@ -131,9 +132,8 @@ func jump_now() -> void:
 
 func fire() -> void:
     fire_cooldown = 0.105
-    recoil_recovery = minf(recoil_recovery + 0.18, 0.55)
-    pitch = clampf(pitch + deg_to_rad(randf_range(0.55, 0.9)), deg_to_rad(-75.0), deg_to_rad(75.0))
-    camera.rotation.x = pitch
+    recoil_offset = minf(recoil_offset + deg_to_rad(randf_range(0.55, 0.9)), deg_to_rad(6.0))
+    camera.rotation.x = pitch + recoil_offset
     weapon_root.position.z += 0.025
     Sfx.play_sfx("gun")
     arena.shoot_from_player(camera.global_position, -camera.global_transform.basis.z)
