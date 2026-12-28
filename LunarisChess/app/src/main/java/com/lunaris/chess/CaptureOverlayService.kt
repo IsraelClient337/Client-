@@ -31,11 +31,12 @@ class CaptureOverlayService : Service() {
     private var windowManager: WindowManager? = null
     private val frameBusy = AtomicBoolean(false)
     private var lastFrameFile: File? = null
+    private var lastSavedAt = 0L
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val code = intent?.getIntExtra("resultCode", Activity.RESULT_CANCELED) ?: Activity.RESULT_CANCELED
-        val data = if (Build.VERSION.SDK_INT >= 33) intent?.getParcelableExtra("resultData", Intent::class.java)
-                   else @Suppress("DEPRECATION") intent?.getParcelableExtra("resultData")
+        @Suppress("DEPRECATION")
+        val data = intent?.getParcelableExtra<Intent>("resultData")
         if (code != Activity.RESULT_OK || data == null) { stopSelf(); return START_NOT_STICKY }
         createNotification()
         val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
@@ -67,9 +68,12 @@ class CaptureOverlayService : Service() {
         reader = ImageReader.newInstance(dm.widthPixels, dm.heightPixels, PixelFormat.RGBA_8888, 3)
         reader?.setOnImageAvailableListener({ source ->
             val image = source.acquireLatestImage() ?: return@setOnImageAvailableListener
+            val now = System.currentTimeMillis()
+            if (now - lastSavedAt < 1500L) { image.close(); return@setOnImageAvailableListener }
             if (frameBusy.compareAndSet(false, true)) {
                 try {
                     val file = saveFrame(image)
+                    lastSavedAt = now
                     lastFrameFile = file
                     status?.post { status?.text = "Захват работает · кадр сохранён" }
                 } catch (_: Exception) {
